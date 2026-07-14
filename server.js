@@ -182,7 +182,13 @@ app.get('/api/diagnostics/:robotName', (req, res) => {
 // Semgrep: javascript.lang.security.audit.path-traversal
 app.get('/api/logs/:filename', (req, res) => {
     const filename = req.params.filename;
-    const logPath = path.join(__dirname, 'logs', filename);
+    const logsRoot = path.resolve(__dirname, 'logs');
+    const logPath = path.resolve(logsRoot, filename);
+
+    if (!(logPath === logsRoot || logPath.startsWith(logsRoot + path.sep))) {
+        return res.status(403).json({ error: 'Invalid log file path' });
+    }
+
     res.sendFile(logPath);
 });
 
